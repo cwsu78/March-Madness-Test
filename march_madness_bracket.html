@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>March Madness 2025 Bracket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --court-orange: #ff6b35;
+            --court-blue: #004e89;
+            --net-white: #f7f7f7;
+            --ball-brown: #d4581e;
+            --line-white: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.15);
+            --selected: #ffd23f;
+        }
+
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background: linear-gradient(135deg, var(--court-blue) 0%, #003566 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            color: var(--court-orange);
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--net-white);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px var(--shadow);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-section h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--court-blue);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--court-blue);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Roboto Condensed', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--court-orange);
+        }
+
+        .bracket-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            overflow-x: auto;
+            box-shadow: 0 10px 30px var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .bracket-scroll {
+            min-width: 1400px;
+        }
+
+        .rounds {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .round {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+
+        .round-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            color: var(--court-orange);
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            padding: 10px;
+            background: linear-gradient(to right, transparent, rgba(255, 107, 53, 0.1), transparent);
+        }
+
+        .matchup {
+            background: var(--net-white);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .matchup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+
+        .team {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .team:first-child {
+            border-bottom: 1px solid #ddd;
+        }
+
+        .team:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .team.selected {
+            background: var(--selected);
+            border-left-color: var(--court-orange);
+            color: var(--court-blue);
+        }
+
+        .team.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .team.disabled:hover {
+            background: #f5f5f5;
+        }
+
+        .seed {
+            display: inline-block;
+            background: var(--court-blue);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            font-weight: 700;
+        }
+
+        .region-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--court-orange);
+            text-align: center;
+            margin: 30px 0 20px 0;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--court-orange), var(--ball-brown));
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.5rem;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(212, 88, 30, 0.4);
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(212, 88, 30, 0.6);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress {
+            background: var(--net-white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(to right, var(--court-orange), var(--ball-brown));
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 4px solid var(--court-orange);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .instructions h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            color: var(--court-blue);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .bracket-container {
+                padding: 15px;
+            }
+
+            .rounds {
+                gap: 20px;
+            }
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏀 MARCH MADNESS 2025 🏀</h1>
+        <p>Fill Out Your Bracket Below</p>
+    </div>
+
+    <div class="instructions">
+        <h3>How to Fill Out Your Bracket:</h3>
+        <ul>
+            <li><strong>Click on teams</strong> to select winners in each matchup</li>
+            <li><strong>Winners automatically advance</strong> to the next round</li>
+            <li><strong>Complete all 63 games</strong> through the championship</li>
+            <li><strong>Submit</strong> when you're done - you can't change it later!</li>
+        </ul>
+    </div>
+
+    <div class="form-section">
+        <h2>Your Information</h2>
+        <div class="input-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" required placeholder="Enter your full name">
+        </div>
+        <div class="input-group">
+            <label for="email">Email (optional)</label>
+            <input type="email" id="email" placeholder="your.email@example.com">
+        </div>
+    </div>
+
+    <div class="progress">
+        <strong>Bracket Completion:</strong> <span id="progress-text">0 of 63 games picked</span>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%">0%</div>
+        </div>
+    </div>
+
+    <div class="bracket-container">
+        <div class="bracket-scroll" id="bracket">
+            <!-- Bracket will be generated here by JavaScript -->
+        </div>
+    </div>
+
+    <div class="submit-section">
+        <button class="submit-btn" id="submit-btn" disabled>Submit Bracket</button>
+        <div class="success-message" id="success-message">✓ Bracket submitted successfully! Good luck!</div>
+        <div class="error-message" id="error-message">Please fill out your name and complete all 63 picks.</div>
+    </div>
+
+    <script>
+        // March Madness bracket data structure
+        const regions = ['EAST', 'WEST', 'SOUTH', 'MIDWEST'];
+        const teams = {
+            EAST: [
+                { seed: 1, name: 'East #1 Seed' },
+                { seed: 16, name: 'East #16 Seed' },
+                { seed: 8, name: 'East #8 Seed' },
+                { seed: 9, name: 'East #9 Seed' },
+                { seed: 5, name: 'East #5 Seed' },
+                { seed: 12, name: 'East #12 Seed' },
+                { seed: 4, name: 'East #4 Seed' },
+                { seed: 13, name: 'East #13 Seed' },
+                { seed: 6, name: 'East #6 Seed' },
+                { seed: 11, name: 'East #11 Seed' },
+                { seed: 3, name: 'East #3 Seed' },
+                { seed: 14, name: 'East #14 Seed' },
+                { seed: 7, name: 'East #7 Seed' },
+                { seed: 10, name: 'East #10 Seed' },
+                { seed: 2, name: 'East #2 Seed' },
+                { seed: 15, name: 'East #15 Seed' }
+            ],
+            WEST: [
+                { seed: 1, name: 'West #1 Seed' },
+                { seed: 16, name: 'West #16 Seed' },
+                { seed: 8, name: 'West #8 Seed' },
+                { seed: 9, name: 'West #9 Seed' },
+                { seed: 5, name: 'West #5 Seed' },
+                { seed: 12, name: 'West #12 Seed' },
+                { seed: 4, name: 'West #4 Seed' },
+                { seed: 13, name: 'West #13 Seed' },
+                { seed: 6, name: 'West #6 Seed' },
+                { seed: 11, name: 'West #11 Seed' },
+                { seed: 3, name: 'West #3 Seed' },
+                { seed: 14, name: 'West #14 Seed' },
+                { seed: 7, name: 'West #7 Seed' },
+                { seed: 10, name: 'West #10 Seed' },
+                { seed: 2, name: 'West #2 Seed' },
+                { seed: 15, name: 'West #15 Seed' }
+            ],
+            SOUTH: [
+                { seed: 1, name: 'South #1 Seed' },
+                { seed: 16, name: 'South #16 Seed' },
+                { seed: 8, name: 'South #8 Seed' },
+                { seed: 9, name: 'South #9 Seed' },
+                { seed: 5, name: 'South #5 Seed' },
+                { seed: 12, name: 'South #12 Seed' },
+                { seed: 4, name: 'South #4 Seed' },
+                { seed: 13, name: 'South #13 Seed' },
+                { seed: 6, name: 'South #6 Seed' },
+                { seed: 11, name: 'South #11 Seed' },
+                { seed: 3, name: 'South #3 Seed' },
+                { seed: 14, name: 'South #14 Seed' },
+                { seed: 7, name: 'South #7 Seed' },
+                { seed: 10, name: 'South #10 Seed' },
+                { seed: 2, name: 'South #2 Seed' },
+                { seed: 15, name: 'South #15 Seed' }
+            ],
+            MIDWEST: [
+                { seed: 1, name: 'Midwest #1 Seed' },
+                { seed: 16, name: 'Midwest #16 Seed' },
+                { seed: 8, name: 'Midwest #8 Seed' },
+                { seed: 9, name: 'Midwest #9 Seed' },
+                { seed: 5, name: 'Midwest #5 Seed' },
+                { seed: 12, name: 'Midwest #12 Seed' },
+                { seed: 4, name: 'Midwest #4 Seed' },
+                { seed: 13, name: 'Midwest #13 Seed' },
+                { seed: 6, name: 'Midwest #6 Seed' },
+                { seed: 11, name: 'Midwest #11 Seed' },
+                { seed: 3, name: 'Midwest #3 Seed' },
+                { seed: 14, name: 'Midwest #14 Seed' },
+                { seed: 7, name: 'Midwest #7 Seed' },
+                { seed: 10, name: 'Midwest #10 Seed' },
+                { seed: 2, name: 'Midwest #2 Seed' },
+                { seed: 15, name: 'Midwest #15 Seed' }
+            ]
+        };
+
+        // Store all picks
+        let picks = {};
+        let gameCounter = 1;
+
+        // Generate bracket
+        function generateBracket() {
+            const bracket = document.getElementById('bracket');
+            let html = '';
+
+            // Generate each region
+            regions.forEach(region => {
+                html += `<div class="region-label">${region} REGION</div>`;
+                html += generateRegion(region);
+            });
+
+            // Generate Final Four
+            html += '<div class="region-label">FINAL FOUR & CHAMPIONSHIP</div>';
+            html += generateFinalFour();
+
+            bracket.innerHTML = html;
+            addEventListeners();
+        }
+
+        function generateRegion(region) {
+            const regionTeams = teams[region];
+            let html = '<div class="rounds">';
+
+            // Round of 64
+            html += '<div class="round"><div class="round-title">Round of 64</div>';
+            for (let i = 0; i < regionTeams.length; i += 2) {
+                const gameId = `game-${gameCounter++}`;
+                html += `
+                    <div class="matchup" data-game="${gameId}">
+                        <div class="team" data-team="${regionTeams[i].name}" data-game="${gameId}">
+                            <span class="seed">${regionTeams[i].seed}</span>${regionTeams[i].name}
+                        </div>
+                        <div class="team" data-team="${regionTeams[i+1].name}" data-game="${gameId}">
+                            <span class="seed">${regionTeams[i+1].seed}</span>${regionTeams[i+1].name}
+                        </div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+
+            // Round of 32
+            html += '<div class="round"><div class="round-title">Round of 32</div>';
+            for (let i = 0; i < 4; i++) {
+                const gameId = `game-${gameCounter++}`;
+                html += `
+                    <div class="matchup" data-game="${gameId}">
+                        <div class="team disabled" data-game="${gameId}">TBD</div>
+                        <div class="team disabled" data-game="${gameId}">TBD</div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+
+            // Sweet 16
+            html += '<div class="round"><div class="round-title">Sweet 16</div>';
+            for (let i = 0; i < 2; i++) {
+                const gameId = `game-${gameCounter++}`;
+                html += `
+                    <div class="matchup" data-game="${gameId}">
+                        <div class="team disabled" data-game="${gameId}">TBD</div>
+                        <div class="team disabled" data-game="${gameId}">TBD</div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+
+            // Elite 8
+            html += '<div class="round"><div class="round-title">Elite 8</div>';
+            const gameId = `game-${gameCounter++}`;
+            html += `
+                <div class="matchup" data-game="${gameId}">
+                    <div class="team disabled" data-game="${gameId}">TBD</div>
+                    <div class="team disabled" data-game="${gameId}">TBD</div>
+                </div>
+            `;
+            html += '</div>';
+
+            html += '</div>';
+            return html;
+        }
+
+        function generateFinalFour() {
+            let html = '<div class="rounds">';
+
+            // Final Four games
+            html += '<div class="round"><div class="round-title">Final Four</div>';
+            for (let i = 0; i < 2; i++) {
+                const gameId = `game-${gameCounter++}`;
+                html += `
+                    <div class="matchup" data-game="${gameId}">
+                        <div class="team disabled" data-game="${gameId}">TBD</div>
+                        <div class="team disabled" data-game="${gameId}">TBD</div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+
+            // Championship
+            html += '<div class="round"><div class="round-title">Championship</div>';
+            const gameId = `game-${gameCounter++}`;
+            html += `
+                <div class="matchup" data-game="${gameId}">
+                    <div class="team disabled" data-game="${gameId}">TBD</div>
+                    <div class="team disabled" data-game="${gameId}">TBD</div>
+                </div>
+            `;
+            html += '</div>';
+
+            html += '</div>';
+            return html;
+        }
+
+        function addEventListeners() {
+            document.querySelectorAll('.team:not(.disabled)').forEach(team => {
+                team.addEventListener('click', handleTeamClick);
+            });
+        }
+
+        function handleTeamClick(e) {
+            const team = e.currentTarget;
+            if (team.classList.contains('disabled')) return;
+
+            const gameId = team.dataset.game;
+            const teamName = team.dataset.team;
+            const matchup = team.closest('.matchup');
+            const teams = matchup.querySelectorAll('.team');
+
+            // Deselect other team in matchup
+            teams.forEach(t => t.classList.remove('selected'));
+
+            // Select clicked team
+            team.classList.add('selected');
+
+            // Store pick
+            picks[gameId] = teamName;
+
+            // Advance winner to next round
+            advanceWinner(gameId, teamName);
+
+            // Update progress
+            updateProgress();
+        }
+
+        function advanceWinner(gameId, teamName) {
+            // Find the next round matchup this winner should appear in
+            const gameNum = parseInt(gameId.split('-')[1]);
+            
+            // Calculate which matchup in the next round
+            let nextGameNum;
+            
+            if (gameNum <= 32) {
+                // Round of 64 -> Round of 32
+                nextGameNum = 32 + Math.ceil(gameNum / 2);
+            } else if (gameNum <= 48) {
+                // Round of 32 -> Sweet 16
+                nextGameNum = 48 + Math.ceil((gameNum - 32) / 2);
+            } else if (gameNum <= 56) {
+                // Sweet 16 -> Elite 8
+                nextGameNum = 56 + Math.ceil((gameNum - 48) / 2);
+            } else if (gameNum <= 60) {
+                // Elite 8 -> Final Four
+                nextGameNum = 60 + Math.ceil((gameNum - 56) / 2);
+            } else if (gameNum <= 62) {
+                // Final Four -> Championship
+                nextGameNum = 62 + Math.ceil((gameNum - 60) / 2);
+            }
+
+            if (nextGameNum) {
+                const nextGameId = `game-${nextGameNum}`;
+                const nextMatchup = document.querySelector(`[data-game="${nextGameId}"]`);
+                if (nextMatchup) {
+                    const nextTeams = nextMatchup.querySelectorAll('.team');
+                    const slotIndex = (gameNum - 1) % 2;
+                    const targetTeam = nextTeams[slotIndex];
+                    
+                    targetTeam.textContent = teamName;
+                    targetTeam.dataset.team = teamName;
+                    targetTeam.classList.remove('disabled');
+                    targetTeam.classList.remove('selected');
+                    
+                    // Re-add event listener
+                    targetTeam.addEventListener('click', handleTeamClick);
+                }
+            }
+        }
+
+        function updateProgress() {
+            const total = 63;
+            const completed = Object.keys(picks).length;
+            const percentage = Math.round((completed / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${completed} of ${total} games picked`;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            document.getElementById('progress-fill').textContent = `${percentage}%`;
+
+            // Enable submit button if all games picked
+            const submitBtn = document.getElementById('submit-btn');
+            if (completed === total) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // Submit bracket
+        document.getElementById('submit-btn').addEventListener('click', function() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const errorMsg = document.getElementById('error-message');
+            const successMsg = document.getElementById('success-message');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            if (!name || Object.keys(picks).length !== 63) {
+                errorMsg.style.display = 'block';
+                errorMsg.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            // Prepare data for submission
+            const bracketData = {
+                timestamp: new Date().toISOString(),
+                name: name,
+                email: email,
+                picks: picks
+            };
+
+            console.log('Bracket Data:', bracketData);
+
+            // Here you would normally send to Google Sheets
+            // For now, show success message
+            successMsg.style.display = 'block';
+            successMsg.scrollIntoView({ behavior: 'smooth' });
+
+            // Disable form
+            document.getElementById('name').disabled = true;
+            document.getElementById('email').disabled = true;
+            document.querySelectorAll('.team').forEach(t => {
+                t.style.pointerEvents = 'none';
+            });
+            this.disabled = true;
+
+            // Log data to console so user can copy it if needed
+            alert('Bracket submitted! Check browser console for data (you can integrate with Google Sheets next).');
+        });
+
+        // Initialize bracket
+        generateBracket();
+    </script>
+</body>
+</html>
